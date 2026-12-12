@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-navy-950: #111318;
+  --color-navy-900: #181a20;
+  --color-navy-800: #272a34;
+  --color-navy-700: #3a3f4d;
+  --color-violet-brand: #6d5ce7;
+  --color-violet-brand-hover: #5b4bd6;
+  --color-sun-400: #facc15;
+  --color-sun-500: #eab308;
+  --color-gold-600: #ca8a04;
+  --color-gold-500: #eab308;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #2b211b;
+    background-color: #faf5eb;
+  }
+
+  body {
+    background-color: #faf5eb;
+    color: #2b211b;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  /* Tabular numbers for aligned dashboards & spreadsheets */
+  table, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Warm tactile claymorphism surfaces */
+.bento-card,
+.clay-card {
+  background-color: #fffdf8;
+  border: 1px solid rgba(214, 198, 178, 0.42);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 10px 24px rgba(96, 74, 52, 0.06),
+    0 2px 6px rgba(96, 74, 52, 0.04),
+    inset 0 2px 3px rgba(255, 255, 255, 0.92);
+}
+
+.clay-sidebar {
+  background: linear-gradient(180deg, #dfe7de 0%, #d5dfd5 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 12px 28px rgba(80, 72, 58, 0.08),
+    inset 0 2px 4px rgba(255, 255, 255, 0.75);
+}
+
+.clay-pill-active {
+  background-color: #fffdf8;
+  color: #2b211b;
+  box-shadow:
+    0 6px 14px rgba(84, 68, 52, 0.09),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95);
+}
+
+.clay-input {
+  background-color: #fffdf9;
+  border: 1px solid rgba(214, 198, 178, 0.48);
+  box-shadow:
+    0 4px 12px rgba(96, 74, 52, 0.05),
+    inset 0 2px 3px rgba(255, 255, 255, 0.9);
+}
+
+.clay-icon-badge {
+  box-shadow:
+    0 5px 12px rgba(74, 58, 42, 0.14),
+    inset 0 2px 3px rgba(255, 255, 255, 0.48);
+}
+
+.clay-surface-peach {
+  background: linear-gradient(145deg, #fbe2d4 0%, #f6d4c2 100%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 22px rgba(176, 108, 76, 0.11),
+    inset 0 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+.clay-surface-sage {
+  background: linear-gradient(145deg, #e5ecdd 0%, #d8e2cf 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 8px 18px rgba(90, 106, 78, 0.09),
+    inset 0 2px 4px rgba(255, 255, 255, 0.82);
+}
+
+.clay-surface-butter {
+  background: linear-gradient(145deg, #fef1d3 0%, #fae3b5 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 8px 18px rgba(168, 128, 56, 0.1),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85);
+}
+
+.clay-surface-sky {
+  background: linear-gradient(145deg, #e1ebf4 0%, #d1dfec 100%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 8px 18px rgba(78, 104, 134, 0.1),
+    inset 0 2px 4px rgba(255, 255, 255, 0.85);
+}
+
+.clay-btn-coral {
+  background: linear-gradient(180deg, #f39573 0%, #e57c58 100%);
+  color: #ffffff;
+  box-shadow:
+    0 7px 16px rgba(214, 102, 66, 0.28),
+    inset 0 2px 2px rgba(255, 255, 255, 0.45);
+}
+
+.clay-btn-coral:hover {
+  background: linear-gradient(180deg, #ee8762 0%, #dc6f4b 100%);
+}
+
+.clay-btn-teal {
+  background: linear-gradient(180deg, #74b4aa 0%, #5e9d93 100%);
+  color: #ffffff;
+  box-shadow:
+    0 7px 16px rgba(82, 146, 136, 0.26),
+    inset 0 2px 2px rgba(255, 255, 255, 0.42);
+}
+
+.clay-btn-teal:hover {
+  background: linear-gradient(180deg, #67a99f 0%, #529086 100%);
+}
+
+/* Clean custom scrollbars for wide monthly spreadsheet grids */
+.sheet-scroll::-webkit-scrollbar {
+  height: 10px;
+  width: 10px;
+}
+
+.sheet-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 9999px;
+}
+
+.sheet-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid #f1f5f9;
+}
+
+.sheet-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Exact physical KTP / CR80 (ISO/IEC 7810 ID-1) card preview & print styling */
+.ktp-card-portrait {
+  aspect-ratio: 53.98 / 85.6;
+  border-radius: 3.18mm;
+}
+
+.ktp-card-landscape {
+  aspect-ratio: 85.6 / 53.98;
+  border-radius: 3.18mm;
+}
+
+.print-sheet-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only,
+  .print-sheet-only {
+    display: block !important;
+  }
+
+  .ktp-print-page {
+    page-break-after: always;
+    break-after: page;
+    display: grid;
+    justify-content: center;
+    align-content: start;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ktp-print-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+
+  /* 3 cols x 3 rows = 9 portrait KTP cards per A4 (161.94mm x 256.8mm + gaps) */
+  .ktp-print-page-portrait {
+    grid-template-columns: repeat(3, 53.98mm);
+    gap: 6mm;
+  }
+
+  /* 2 cols x 4 rows = 8 landscape KTP cards per A4 (171.2mm x 215.92mm + gaps) */
+  .ktp-print-page-landscape {
+    grid-template-columns: repeat(2, 85.6mm);
+    gap: 8mm;
+  }
+
+  .ktp-print-slot {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    position: relative;
+  }
+
+  .ktp-print-slot-guides {
+    outline: 0.25mm dashed #94a3b8;
+    outline-offset: 0.6mm;
+  }
+
+  .ktp-card-portrait-print {
+    width: 53.98mm !important;
+    height: 85.6mm !important;
+    border-radius: 3.18mm !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+  }
+
+  .ktp-card-landscape-print {
+    width: 85.6mm !important;
+    height: 53.98mm !important;
+    border-radius: 3.18mm !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+  }
+
+  .qr-card-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

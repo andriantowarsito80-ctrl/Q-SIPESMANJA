@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "SchoolSettings": {
+      "title": "SchoolSettings",
+      "description": "Profil sekolah, semester, tahun pelajaran, jam masuk, dan parameter kedisiplinan SMA Negeri 1 Majalaya.",
+      "type": "object",
+      "properties": {
+        "schoolName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama resmi sekolah"
+        },
+        "regency": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Kabupaten/Kota lokasi sekolah"
+        },
+        "npsn": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$",
+          "description": "Nomor Pokok Sekolah Nasional"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Negeri", "Swasta"],
+          "description": "Status sekolah"
+        },
+        "principalName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama lengkap kepala sekolah beserta gelar"
+        },
+        "principalNip": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "NIP kepala sekolah"
+        },
+        "semester": {
+          "type": "string",
+          "enum": ["Ganjil", "Genap"],
+          "description": "Semester berjalan"
+        },
+        "academicYear": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{4}/[0-9]{4}$",
+          "description": "Tahun pelajaran format YYYY/YYYY"
+        },
+        "entryTime": {
+          "type": "string",
+          "maxLength": 5,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+          "description": "Jam masuk sekolah format HH:mm WIB"
+        },
+        "lateThresholdWarning": {
+          "type": "number",
+          "description": "Batas keterlambatan per bulan untuk status Pembinaan"
+        },
+        "lateThresholdAlert": {
+          "type": "number",
+          "description": "Batas keterlambatan per bulan untuk status Panggilan Orang Tua / BK"
+        },
+        "showBackground": {
+          "type": "boolean",
+          "description": "Apakah menampilkan gambar latar belakang pada area konten"
+        },
+        "backgroundOpacity": {
+          "type": "number",
+          "description": "Transparansi latar belakang (0 sampai 0.4)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID admin yang memperbarui pengaturan"
+        }
+      },
+      "required": [
+        "schoolName",
+        "regency",
+        "npsn",
+        "status",
+        "principalName",
+        "principalNip",
+        "semester",
+        "academicYear",
+        "entryTime",
+        "lateThresholdWarning",
+        "lateThresholdAlert",
+        "showBackground",
+        "backgroundOpacity",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Data master siswa beserta kode QR unik.",
+      "type": "object",
+      "properties": {
+        "nis": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30,
+          "pattern": "^[a-zA-Z0-9._\\-]+$",
+          "description": "Nomor Induk Siswa unik"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Nama lengkap siswa"
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Nama kelas siswa (contoh: X-1, XI-IPA-2)"
+        },
+        "qrCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Payload QR Code unik permanen siswa"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "nis",
+        "name",
+        "className",
+        "qrCode",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Log absensi hasil pemindaian QR Code murni (ID dokumen: YYYY-MM-DD__studentId untuk mencegah absensi ganda).",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nis": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "className": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "qrCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 80
+        },
+        "dateWib": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "monthKey": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "timeWib": {
+          "type": "string",
+          "maxLength": 8,
+          "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
+        },
+        "scannedAtMs": {
+          "type": "number"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["usb", "camera", "manual_test"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recordedBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "studentId",
+        "nis",
+        "studentName",
+        "className",
+        "qrCode",
+        "dateWib",
+        "monthKey",
+        "timeWib",
+        "scannedAtMs",
+        "source",
+        "createdAt",
+        "recordedBy"
+      ]
+    },
+    "HomeroomOverride": {
+      "title": "HomeroomOverride",
+      "description": "Status administrasi wali kelas (S, I, A, H) terpisah dari log scanner QR.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nis": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30
+        },
+        "dateWib": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "monthKey": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["S", "I", "A", "H"]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "studentId",
+        "nis",
+        "dateWib",
+        "monthKey",
+        "status",
+        "note",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "description": "Rentang tanggal hari libur sekolah.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": ["title", "startDate", "endDate", "createdAt", "createdBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID admin sekolah terotorisasi.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "operator"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "displayName", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SchoolSettings" },
+      "description": "Dokumen konfigurasi utama sekolah (settings/school)."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Database master siswa dengan ID deterministik berbasis NIS."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Log pemindaian QR Code harian dengan ID YYYY-MM-DD__studentId."
+    },
+    "/homeroomOverrides/{overrideId}": {
+      "schema": { "$ref": "#/entities/HomeroomOverride" },
+      "description": "Perubahan status administrasi wali kelas (S, I, A, H) terpisah dari scanner."
+    },
+    "/holidays/{holidayId}": {
+      "schema": { "$ref": "#/entities/Holiday" },
+      "description": "Daftar rentang hari libur nasional dan kalender akademik sekolah."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Kontrol akses admin terotorisasi."
+    }
+  }
+}

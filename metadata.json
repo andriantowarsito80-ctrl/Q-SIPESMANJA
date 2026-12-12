@@ -1,0 +1,6 @@
+{
+  "name": "SIABSEN — SMA Negeri 1 Majalaya",
+  "description": "Sistem Administrasi & Absensi Siswa Berbasis QR Code SMA Negeri 1 Majalaya Kabupaten Karawang.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
