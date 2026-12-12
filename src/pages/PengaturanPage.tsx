@@ -3,10 +3,8 @@ import {
   BellRing,
   CalendarPlus,
   Check,
-  Film,
   Image as ImageIcon,
   Lock,
-  Play,
   RotateCcw,
   Square,
   Trash2,
@@ -32,7 +30,6 @@ import {
 } from '../services/attendanceService';
 import {
   compressImageFile,
-  OPENING_VIDEO_URL,
   resetCustomBackground,
   resetCustomLoginImage,
   resetCustomLogo,
@@ -58,7 +55,6 @@ interface PengaturanPageProps {
   settings: SchoolSettings;
   holidays: Holiday[];
   media: MediaConfig;
-  openingEnabled: boolean;
   soundSettings: SoundAlarmSettings;
   alarmSchedule: {
     warningTime: string;
@@ -67,8 +63,6 @@ interface PengaturanPageProps {
   isBootstrappedAdmin: boolean;
   onUpdateSettings: (next: SchoolSettings) => Promise<void>;
   onMediaChange: (next: MediaConfig) => void;
-  onToggleOpeningEnabled: (enabled: boolean) => void;
-  onReplayOpening: () => void;
   onSoundSettingsChange: (next: SoundAlarmSettings) => void;
   onPreviewAlarm: (kind: 'warning' | 'ended') => void;
 }
@@ -77,14 +71,11 @@ export function PengaturanPage({
   settings,
   holidays,
   media,
-  openingEnabled,
   soundSettings,
   alarmSchedule,
   isBootstrappedAdmin,
   onUpdateSettings,
   onMediaChange,
-  onToggleOpeningEnabled,
-  onReplayOpening,
   onSoundSettingsChange,
   onPreviewAlarm,
 }: PengaturanPageProps) {
@@ -865,49 +856,6 @@ export function PengaturanPage({
                   onChange={handleLoginImgUpload}
                   className="hidden"
                 />
-              </div>
-            </div>
-          </div>
-
-          {/* Video Opening Aplikasi */}
-          <div className="md:col-span-2 pt-5 border-t border-slate-100 space-y-3">
-            <p className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-              <Film className="w-3.5 h-3.5 text-[#6d5ce7]" />
-              Video Opening Aplikasi (Q-SIPESMANJA)
-            </p>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-              <div className="w-full sm:w-48 h-28 border border-slate-200 rounded-lg bg-[#040a1c] overflow-hidden shrink-0 flex items-center justify-center">
-                <video
-                  src={OPENING_VIDEO_URL}
-                  muted
-                  playsInline
-                  preload="metadata"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-              <div className="space-y-2.5 flex-1">
-                <label className="flex items-center gap-2 text-xs font-medium text-slate-800 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={openingEnabled}
-                    onChange={(e) => onToggleOpeningEnabled(e.target.checked)}
-                    className="rounded border-slate-300"
-                  />
-                  Putar video opening Q-SIPESMANJA secara otomatis saat aplikasi dibuka
-                </label>
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={onReplayOpening}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 rounded-md cursor-pointer"
-                  >
-                    <Play className="w-3.5 h-3.5" />
-                    Putar Opening Sekarang
-                  </button>
-                </div>
-                <p className="text-[11px] text-slate-500">
-                  Intro diputar otomatis saat halaman aplikasi dimuat dan dilengkapi tombol lewati serta kontrol suara.
-                </p>
               </div>
             </div>
           </div>

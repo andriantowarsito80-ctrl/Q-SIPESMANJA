@@ -5,13 +5,10 @@ export const DEFAULT_LOGO_URL =
 export const DEFAULT_BG_URL = '/src/assets/images/sman1_majalaya_campus_1796469246891.jpg';
 export const DEFAULT_LOGIN_IMG_URL =
   '/assets/aistudio/Rapat_Tim_di_Ruang_Kelas_Hijau__1___1__cf68abfc.png';
-export const OPENING_VIDEO_URL =
-  '/assets/aistudio/WhatsApp_Video_2026-12-12_at_16.41.00_3d6e29f1.mp4';
 
 const LOGO_STORAGE_KEY = 'sman1mjl_custom_logo_v1';
 const BG_STORAGE_KEY = 'sman1mjl_custom_bg_v1';
 const LOGIN_IMG_STORAGE_KEY = 'sman1mjl_custom_login_img_v1';
-const OPENING_ENABLED_KEY = 'qsipesmanja_opening_enabled_v1';
 
 export function loadMediaConfig(): MediaConfig {
   try {
@@ -154,24 +151,5 @@ export function saveCustomLoginImage(dataUrl: string): MediaConfig {
 export function resetCustomLoginImage(): MediaConfig {
   localStorage.removeItem(LOGIN_IMG_STORAGE_KEY);
   return loadMediaConfig();
-}
-
-export function loadOpeningEnabled(): boolean {
-  try {
-    const raw = localStorage.getItem(OPENING_ENABLED_KEY);
-    if (raw === 'false') return false;
-    return true;
-  } catch {
-    return true;
-  }
-}
-
-export function saveOpeningEnabled(enabled: boolean): boolean {
-  try {
-    localStorage.setItem(OPENING_ENABLED_KEY, enabled ? 'true' : 'false');
-  } catch {
-    // ignore storage restriction
-  }
-  return enabled;
 }
 

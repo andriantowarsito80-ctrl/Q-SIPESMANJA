@@ -69,14 +69,9 @@ import {
   stopAllAudio,
   type SoundAlarmSettings,
 } from './utils/audioNotifier';
-import {
-  loadMediaConfig,
-  loadOpeningEnabled,
-  saveOpeningEnabled,
-} from './utils/mediaStorage';
+import { loadMediaConfig } from './utils/mediaStorage';
 import { getHolidayLockStatus, getWibSnapshot } from './utils/timeWib';
 import { LoginScreen } from './components/LoginScreen';
-import { OpeningSplash } from './components/OpeningSplash';
 import { ScanToast } from './components/ScanToast';
 import { AlarmBanner } from './components/AlarmBanner';
 import { DashboardPage } from './pages/DashboardPage';
@@ -191,14 +186,6 @@ export default function App() {
 
   const [settings, setSettings] = useState<SchoolSettings>(DEFAULT_SCHOOL_SETTINGS);
   const [media, setMedia] = useState<MediaConfig>(() => loadMediaConfig());
-  const [openingEnabled, setOpeningEnabled] = useState<boolean>(() =>
-    loadOpeningEnabled()
-  );
-  const [showOpening, setShowOpening] = useState<boolean>(() =>
-    loadOpeningEnabled()
-  );
-  const showOpeningRef = useRef(showOpening);
-  showOpeningRef.current = showOpening;
   const [soundSettings, setSoundSettings] = useState<SoundAlarmSettings>(() =>
     loadSoundSettings()
   );
@@ -267,7 +254,7 @@ export default function App() {
         setUserRole('admin');
         setCheckingRole(false);
         setAuthReady(true);
-        if (!showOpeningRef.current && announcedLoginUidRef.current !== nextUser.uid) {
+        if (announcedLoginUidRef.current !== nextUser.uid) {
           announcedLoginUidRef.current = nextUser.uid;
           setActivePage('dashboard');
           announceLoginSuccess(
@@ -286,10 +273,7 @@ export default function App() {
           const resolvedRole: 'admin' | 'operator' =
             data?.role === 'admin' ? 'admin' : 'operator';
           setUserRole(resolvedRole);
-          if (
-            !showOpeningRef.current &&
-            announcedLoginUidRef.current !== nextUser.uid
-          ) {
+          if (announcedLoginUidRef.current !== nextUser.uid) {
             announcedLoginUidRef.current = nextUser.uid;
             setActivePage('dashboard');
             announceLoginSuccess(
@@ -309,23 +293,6 @@ export default function App() {
     });
     return unsub;
   }, []);
-
-  // Announce welcome audio cleanly after opening splash closes
-  useEffect(() => {
-    if (
-      !showOpening &&
-      authReady &&
-      isAuthorized &&
-      user &&
-      announcedLoginUidRef.current !== user.uid
-    ) {
-      announcedLoginUidRef.current = user.uid;
-      announceLoginSuccess(
-        user.displayName || (isOperator ? 'Operator' : 'Admin'),
-        soundSettingsRef.current
-      );
-    }
-  }, [showOpening, authReady, isAuthorized, isOperator, user]);
 
   // Keep operator strictly on allowed views
   useEffect(() => {
@@ -663,10 +630,6 @@ export default function App() {
       )
       .slice(0, 6);
   }, [quickSearch, students]);
-
-  if (showOpening) {
-    return <OpeningSplash onFinish={() => setShowOpening(false)} />;
-  }
 
   if (!authReady || checkingRole) {
     return (
@@ -1215,16 +1178,11 @@ export default function App() {
               settings={settings}
               holidays={holidays}
               media={media}
-              openingEnabled={openingEnabled}
               soundSettings={soundSettings}
               alarmSchedule={{ warningTime, deadlineTime }}
               isBootstrappedAdmin={isBootstrappedAdmin}
               onUpdateSettings={handleUpdateSettings}
               onMediaChange={setMedia}
-              onToggleOpeningEnabled={(enabled) =>
-                setOpeningEnabled(saveOpeningEnabled(enabled))
-              }
-              onReplayOpening={() => setShowOpening(true)}
               onSoundSettingsChange={handleSoundSettingsChange}
               onPreviewAlarm={triggerPreviewAlarm}
             />
