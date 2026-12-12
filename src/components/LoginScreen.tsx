@@ -106,12 +106,12 @@ export function LoginScreen({
         <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/65 to-navy-950/45" />
 
         <div className="relative z-10 flex items-center gap-4 sm:gap-5">
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white p-1.5 shrink-0 flex items-center justify-center overflow-hidden shadow-lg">
+          <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center">
             <img
               src={logoUrl}
               alt={`Logo Q-SIPESMANJA ${displaySchoolName}`}
               referrerPolicy="no-referrer"
-              className="w-full h-full object-contain"
+              className="w-full h-full object-contain drop-shadow-[0_6px_16px_rgba(0,0,0,0.45)]"
             />
           </div>
           <div className="text-white">

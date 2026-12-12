@@ -1,7 +1,6 @@
 import type { MediaConfig } from '../types';
 
-export const DEFAULT_LOGO_URL =
-  '/assets/aistudio/WhatsApp_Image_2026-12-12_at_16.41.00_b02a7f98.jpeg';
+export const DEFAULT_LOGO_URL = '/assets/qsipesmanja-logo.png';
 export const DEFAULT_BG_URL = '/src/assets/images/sman1_majalaya_campus_1796469246891.jpg';
 export const DEFAULT_LOGIN_IMG_URL =
   '/assets/aistudio/Rapat_Tim_di_Ruang_Kelas_Hijau__1___1__cf68abfc.png';
