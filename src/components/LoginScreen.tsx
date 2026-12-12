@@ -94,16 +94,23 @@ export function LoginScreen({
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 items-stretch bg-white">
+    <div className="min-h-screen flex flex-col lg:flex-row items-stretch bg-white">
       {/* Left Institutional Visual Panel */}
-      <div className="relative lg:col-span-7 min-h-[280px] lg:min-h-screen overflow-hidden bg-navy-950 flex flex-col justify-between p-8 lg:p-14">
+      <div className="relative lg:flex-1 min-h-[300px] lg:min-h-screen overflow-hidden bg-[#0c1f29] flex flex-col justify-between p-6 sm:p-8 lg:p-12">
+        <img
+          src={loginImageUrl}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-105 blur-lg opacity-65 pointer-events-none"
+        />
         <img
           src={loginImageUrl}
           alt={`Halaman Kampus ${displaySchoolName} ${displayRegency}`}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="absolute inset-0 w-full h-full object-contain object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/95 via-navy-950/65 to-navy-950/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-950/92 via-navy-950/55 to-navy-950/45 pointer-events-none" />
 
         <div className="relative z-10 flex items-center gap-4 sm:gap-5">
           <div className="w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center">
@@ -144,7 +151,7 @@ export function LoginScreen({
       </div>
 
       {/* Right Authentication Panel */}
-      <div className="relative overflow-hidden lg:col-span-5 flex items-center justify-center p-8 lg:p-14 bg-white">
+      <div className="relative overflow-hidden lg:w-[440px] xl:w-[480px] shrink-0 flex items-center justify-center p-8 lg:p-12 bg-white">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 flex items-center justify-center p-4"
