@@ -28,6 +28,7 @@ import {
   deleteHoliday,
   fetchAdmins,
   removeAdminUser,
+  updateAdminUserRole,
 } from '../services/attendanceService';
 import {
   compressImageFile,
@@ -298,6 +299,20 @@ export function PengaturanPage({
   const handleRemoveAdmin = async (uid: string) => {
     await removeAdminUser(uid);
     setAdmins((prev) => prev.filter((a) => a.uid !== uid));
+  };
+
+  const handleChangeAdminRole = async (uid: string, role: 'admin' | 'operator') => {
+    setAdminError(null);
+    try {
+      await updateAdminUserRole(uid, role);
+      setAdmins((prev) =>
+        prev.map((a) => (a.uid === uid ? { ...a, role } : a))
+      );
+    } catch (err) {
+      setAdminError(
+        err instanceof Error ? err.message : 'Gagal memperbarui peran pengguna.'
+      );
+    }
   };
 
   const sortedHolidays = [...holidays].sort((a, b) =>
@@ -1238,11 +1253,12 @@ export function PengaturanPage({
         <section className="bento-card p-6 space-y-5">
           <div className="border-b border-slate-200 pb-3">
             <h2 className="text-base font-bold text-slate-900">
-              Hak Akses Admin Tambahan
+              Hak Akses Admin &amp; Operator
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Tambahkan UID Firebase operator tata usaha atau wakil kepala sekolah agar dapat
-              masuk dengan akun Google masing-masing.
+              Tambahkan UID Firebase staf tata usaha, operator piket, atau wakil kepala sekolah.
+              Operator hanya mengakses menu <strong>Dashboard</strong>, <strong>Scanner QR</strong>,
+              dan <strong>Live Report</strong>; Admin memiliki akses penuh.
             </p>
           </div>
 
@@ -1334,16 +1350,38 @@ export function PengaturanPage({
                       {a.displayName} · <span className="font-normal text-slate-600">{a.email}</span>
                     </p>
                     <p className="font-mono text-slate-500">
-                      {a.uid} · {a.role}
+                      {a.uid} ·{' '}
+                      <span className="font-sans font-semibold text-slate-700">
+                        {a.role === 'operator'
+                          ? 'Operator (Dashboard, Scanner QR, Live Report)'
+                          : 'Admin (Akses Penuh)'}
+                      </span>
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleRemoveAdmin(a.uid)}
-                    className="p-1.5 text-slate-400 hover:text-red-700 rounded cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <select
+                      aria-label={`Ubah peran ${a.displayName}`}
+                      value={a.role}
+                      onChange={(e) =>
+                        void handleChangeAdminRole(
+                          a.uid,
+                          e.target.value as 'admin' | 'operator'
+                        )
+                      }
+                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 focus:border-navy-800 focus:outline-none"
+                    >
+                      <option value="operator">Operator</option>
+                      <option value="admin">Admin</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveAdmin(a.uid)}
+                      title="Hapus akses staf"
+                      className="p-1.5 text-slate-400 hover:text-red-700 rounded cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

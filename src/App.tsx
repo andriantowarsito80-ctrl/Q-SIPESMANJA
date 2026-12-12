@@ -171,13 +171,17 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+const OPERATOR_ALLOWED_PAGES: NavPage[] = ['dashboard', 'scanner', 'live-report'];
+
 export default function App() {
   const initialWib = useMemo(() => getWibSnapshot(new Date()), []);
 
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [userRole, setUserRole] = useState<'admin' | 'operator' | null>(null);
   const [checkingRole, setCheckingRole] = useState(false);
+  const isAuthorized = userRole !== null;
+  const isOperator = userRole === 'operator';
 
   const [activePage, setActivePage] = useState<NavPage>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -249,7 +253,7 @@ export default function App() {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (!nextUser || !nextUser.emailVerified) {
-        setIsAdmin(false);
+        setUserRole(null);
         setActivePage('dashboard');
         setMobileMenuOpen(false);
         setQuickSearch('');
@@ -260,7 +264,7 @@ export default function App() {
       }
 
       if (nextUser.email === BOOTSTRAPPED_ADMIN_EMAIL) {
-        setIsAdmin(true);
+        setUserRole('admin');
         setCheckingRole(false);
         setAuthReady(true);
         if (!showOpeningRef.current && announcedLoginUidRef.current !== nextUser.uid) {
@@ -277,22 +281,27 @@ export default function App() {
       setCheckingRole(true);
       try {
         const adminDoc = await getDoc(doc(db, 'admins', nextUser.uid));
-        const authorized = adminDoc.exists();
-        setIsAdmin(authorized);
-        if (
-          authorized &&
-          !showOpeningRef.current &&
-          announcedLoginUidRef.current !== nextUser.uid
-        ) {
-          announcedLoginUidRef.current = nextUser.uid;
-          setActivePage('dashboard');
-          announceLoginSuccess(
-            nextUser.displayName || 'Admin',
-            soundSettingsRef.current
-          );
+        if (adminDoc.exists()) {
+          const data = adminDoc.data() as { role?: string } | undefined;
+          const resolvedRole: 'admin' | 'operator' =
+            data?.role === 'admin' ? 'admin' : 'operator';
+          setUserRole(resolvedRole);
+          if (
+            !showOpeningRef.current &&
+            announcedLoginUidRef.current !== nextUser.uid
+          ) {
+            announcedLoginUidRef.current = nextUser.uid;
+            setActivePage('dashboard');
+            announceLoginSuccess(
+              nextUser.displayName || (resolvedRole === 'operator' ? 'Operator' : 'Admin'),
+              soundSettingsRef.current
+            );
+          }
+        } else {
+          setUserRole(null);
         }
       } catch {
-        setIsAdmin(false);
+        setUserRole(null);
       } finally {
         setCheckingRole(false);
         setAuthReady(true);
@@ -306,22 +315,32 @@ export default function App() {
     if (
       !showOpening &&
       authReady &&
-      isAdmin &&
+      isAuthorized &&
       user &&
       announcedLoginUidRef.current !== user.uid
     ) {
       announcedLoginUidRef.current = user.uid;
-      announceLoginSuccess(user.displayName || 'Admin', soundSettingsRef.current);
+      announceLoginSuccess(
+        user.displayName || (isOperator ? 'Operator' : 'Admin'),
+        soundSettingsRef.current
+      );
     }
-  }, [showOpening, authReady, isAdmin, user]);
+  }, [showOpening, authReady, isAuthorized, isOperator, user]);
+
+  // Keep operator strictly on allowed views
+  useEffect(() => {
+    if (isOperator && !OPERATOR_ALLOWED_PAGES.includes(activePage)) {
+      setActivePage('dashboard');
+    }
+  }, [isOperator, activePage]);
 
   const isBootstrappedAdmin = Boolean(
     user?.emailVerified && user.email === BOOTSTRAPPED_ADMIN_EMAIL
   );
 
-  // Core live subscriptions (strictly gated on authReady && isAdmin)
+  // Core live subscriptions (strictly gated on authReady && isAuthorized)
   useEffect(() => {
-    if (!authReady || !isAdmin || !user) return;
+    if (!authReady || !isAuthorized || !user) return;
     setLoadingCore(true);
 
     const unsubSettings = onSnapshot(
@@ -398,19 +417,19 @@ export default function App() {
       unsubHolidays();
       unsubToday();
     };
-  }, [authReady, isAdmin, user?.uid, todayDateWib]);
+  }, [authReady, isAuthorized, user?.uid, todayDateWib]);
 
   // Selected month key for Rekap / Kedisiplinan / historical dates
   const activeMonthKey = `${selectedYear}-${String(selectedMonth).padStart(2, '0')}`;
 
   const loadMonthData = useCallback(
     async (monthKey: string) => {
-      if (!authReady || !isAdmin || !user) return;
+      if (!authReady || !isAuthorized || !user) return;
       setLoadingMonth(true);
       try {
         const [att, ov] = await Promise.all([
           fetchMonthlyAttendance(monthKey),
-          fetchMonthlyOverrides(monthKey),
+          userRole === 'admin' ? fetchMonthlyOverrides(monthKey) : Promise.resolve([]),
         ]);
         setMonthAttendance(att);
         setMonthOverrides(ov);
@@ -418,7 +437,7 @@ export default function App() {
         setLoadingMonth(false);
       }
     },
-    [authReady, isAdmin, user]
+    [authReady, isAuthorized, userRole, user]
   );
 
   useEffect(() => {
@@ -502,7 +521,7 @@ export default function App() {
     warningTime,
     triggerPreviewAlarm,
   } = useAttendanceAlarm({
-    enabled: authReady && isAdmin,
+    enabled: authReady && isAuthorized,
     isHoliday: Boolean(todayHolidayLock.reason && soundSettings.lockScannerOnHoliday),
     entryTime: settings.entryTime,
     soundSettings,
@@ -515,7 +534,7 @@ export default function App() {
 
   const handleProcessScan = useCallback(
     async (rawCode: string, source: ScanSource) => {
-      if (!isAdmin || !user) return;
+      if (!isAuthorized || !user) return;
       const id = Date.now();
 
       // Block scanning automatically on weekends / configured school holidays
@@ -612,16 +631,24 @@ export default function App() {
         });
       }
     },
-    [isAdmin, user, students, settings.entryTime, todayHolidayLock]
+    [isAuthorized, user, students, settings.entryTime, todayHolidayLock]
   );
 
-  // Global USB QR Scanner listener active on EVERY page once signed in as admin
+  // Global USB QR Scanner listener active on EVERY page once signed in
   useGlobalUsbScanner({
-    enabled: authReady && isAdmin,
+    enabled: authReady && isAuthorized,
     onScan: (code) => {
       void handleProcessScan(code, 'usb');
     },
   });
+
+  const visibleNavItems = useMemo(
+    () =>
+      isOperator
+        ? NAV_ITEMS.filter((item) => OPERATOR_ALLOWED_PAGES.includes(item.id))
+        : NAV_ITEMS,
+    [isOperator]
+  );
 
   const quickSearchMatches = useMemo(() => {
     const q = quickSearch.trim().toLowerCase();
@@ -654,7 +681,7 @@ export default function App() {
     );
   }
 
-  if (!user || !isAdmin) {
+  if (!user || !isAuthorized) {
     return (
       <LoginScreen
         unauthorizedUser={user}
@@ -669,12 +696,21 @@ export default function App() {
   }
 
   const navigateTo = (page: NavPage) => {
-    setActivePage(page);
+    if (isOperator && !OPERATOR_ALLOWED_PAGES.includes(page)) {
+      setActivePage('dashboard');
+    } else {
+      setActivePage(page);
+    }
     setMobileMenuOpen(false);
   };
 
-  const firstName = (user.displayName || 'Admin').split(' ')[0];
-  const activeNavMeta = NAV_ITEMS.find((item) => item.id === activePage) ?? NAV_ITEMS[0];
+  const firstName = (user.displayName || (isOperator ? 'Operator' : 'Admin')).split(' ')[0];
+  const effectivePage: NavPage =
+    isOperator && !OPERATOR_ALLOWED_PAGES.includes(activePage)
+      ? 'dashboard'
+      : activePage;
+  const activeNavMeta =
+    visibleNavItems.find((item) => item.id === effectivePage) ?? visibleNavItems[0];
 
   return (
     <div className="min-h-screen bg-[#faf5eb] text-[#2b211b] flex relative">
@@ -717,7 +753,7 @@ export default function App() {
             Halo, {firstName}!
           </p>
           <p className="text-[11px] font-medium text-[#5c665b] mt-0.5 truncate max-w-full px-2">
-            Q-SIPESMANJA
+            Q-SIPESMANJA · {isOperator ? 'Operator' : 'Administrator'}
           </p>
         </div>
 
@@ -726,9 +762,9 @@ export default function App() {
           aria-label="Navigasi utama"
           className="flex-1 overflow-y-auto space-y-1.5 pr-0.5 my-1"
         >
-          {NAV_ITEMS.map((item) => {
+          {visibleNavItems.map((item) => {
             const Icon = item.Icon;
-            const active = activePage === item.id;
+            const active = effectivePage === item.id;
             return (
               <button
                 key={item.id}
@@ -835,7 +871,9 @@ export default function App() {
                   <div className="absolute left-0 right-0 mt-2 bg-[#fffdf9] border border-[#e5d9c8] rounded-2xl shadow-lg overflow-hidden z-40">
                     {quickSearchMatches.length === 0 ? (
                       <p className="px-4 py-3 text-xs text-[#756556]">
-                        Siswa tidak ditemukan. Coba kata kunci lain atau buka menu Data Siswa.
+                        {isOperator
+                          ? 'Siswa tidak ditemukan. Coba kata kunci nama, NIS, atau kelas lain.'
+                          : 'Siswa tidak ditemukan. Coba kata kunci lain atau buka menu Data Siswa.'}
                       </p>
                     ) : (
                       <ul className="divide-y divide-[#f1e9dc]">
@@ -874,16 +912,18 @@ export default function App() {
                                     Catat Hadir
                                   </button>
                                 )}
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSearchFocused(false);
-                                    navigateTo('students');
-                                  }}
-                                  className="px-2 py-1 rounded-full bg-[#efe7d8] hover:bg-[#e4d9c5] text-[#2b211b] text-[11px] font-medium cursor-pointer"
-                                >
-                                  Detail
-                                </button>
+                                {!isOperator && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setSearchFocused(false);
+                                      navigateTo('students');
+                                    }}
+                                    className="px-2 py-1 rounded-full bg-[#efe7d8] hover:bg-[#e4d9c5] text-[#2b211b] text-[11px] font-medium cursor-pointer"
+                                  >
+                                    Detail
+                                  </button>
+                                )}
                               </div>
                             </li>
                           );
@@ -986,9 +1026,9 @@ export default function App() {
               </div>
 
               <nav className="flex-1 overflow-y-auto p-3 space-y-1.5">
-                {NAV_ITEMS.map((item) => {
+                {visibleNavItems.map((item) => {
                   const Icon = item.Icon;
-                  const active = activePage === item.id;
+                  const active = effectivePage === item.id;
                   return (
                     <button
                       key={item.id}
@@ -1022,7 +1062,7 @@ export default function App() {
 
               <div className="p-4 border-t border-white/50 space-y-2">
                 <p className="text-xs font-semibold text-[#2b211b] truncate">
-                  {user.displayName || 'Admin Sekolah'}
+                  {user.displayName || (isOperator ? 'Operator Sekolah' : 'Admin Sekolah')}
                 </p>
                 <p className="text-[11px] text-[#5c665b] truncate">{user.email}</p>
                 <button
@@ -1040,9 +1080,10 @@ export default function App() {
 
         {/* Main Content Container */}
         <main className="relative z-10 flex-1 max-w-[1260px] w-full mx-auto px-4 sm:px-6 lg:px-7 pb-8 pt-1 space-y-5">
-          {activePage === 'dashboard' && (
+          {effectivePage === 'dashboard' && (
             <DashboardPage
               adminName={firstName}
+              isOperator={isOperator}
               settings={settings}
               logoUrl={media.logoDataUrl}
               students={students}
@@ -1059,134 +1100,135 @@ export default function App() {
               onSelectedDateChange={handleSelectedDateChange}
               onUpdateSettings={handleUpdateSettings}
               onNavigate={navigateTo}
-            onSeedSampleStudents={handleSeedSampleStudents}
-            loading={loadingCore}
-          />
-        )}
+              onSeedSampleStudents={handleSeedSampleStudents}
+              loading={loadingCore}
+            />
+          )}
 
-        {activePage === 'students' && (
-          <StudentsPage
-            students={students}
-            settings={settings}
-            logoUrl={media.logoDataUrl}
-            loading={loadingCore}
-            onSeedSampleStudents={handleSeedSampleStudents}
-          />
-        )}
+          {!isOperator && effectivePage === 'students' && (
+            <StudentsPage
+              students={students}
+              settings={settings}
+              logoUrl={media.logoDataUrl}
+              loading={loadingCore}
+              onSeedSampleStudents={handleSeedSampleStudents}
+            />
+          )}
 
-        {activePage === 'kartu-qr' && (
-          <CetakKartuPage
-            students={students}
-            settings={settings}
-            logoUrl={media.logoDataUrl}
-            loading={loadingCore}
-            onNavigate={navigateTo}
-          />
-        )}
+          {!isOperator && effectivePage === 'kartu-qr' && (
+            <CetakKartuPage
+              students={students}
+              settings={settings}
+              logoUrl={media.logoDataUrl}
+              loading={loadingCore}
+              onNavigate={navigateTo}
+            />
+          )}
 
-        {activePage === 'live-report' && (
-          <LiveReportPage
-            settings={settings}
-            students={students}
-            todayDateWib={todayDateWib}
-            selectedDate={selectedDate}
-            onSelectedDateChange={handleSelectedDateChange}
-            todayAttendance={todayAttendance}
-            monthAttendance={effectiveMonthAttendance}
-            loading={loadingCore || (selectedDate !== todayDateWib && loadingMonth)}
-          />
-        )}
+          {effectivePage === 'live-report' && (
+            <LiveReportPage
+              isOperator={isOperator}
+              settings={settings}
+              students={students}
+              todayDateWib={todayDateWib}
+              selectedDate={selectedDate}
+              onSelectedDateChange={handleSelectedDateChange}
+              todayAttendance={todayAttendance}
+              monthAttendance={effectiveMonthAttendance}
+              loading={loadingCore || (selectedDate !== todayDateWib && loadingMonth)}
+            />
+          )}
 
-        {activePage === 'absen-manual' && (
-          <AbsenManualPage
-            settings={settings}
-            students={students}
-            todayDateWib={todayDateWib}
-            selectedDate={selectedDate}
-            onSelectedDateChange={handleSelectedDateChange}
-            todayAttendance={todayAttendance}
-            monthAttendance={effectiveMonthAttendance}
-            monthOverrides={monthOverrides}
-            holidays={holidays}
-            onOverridesChanged={() => loadMonthData(activeMonthKey)}
-            onNavigate={navigateTo}
-            loading={loadingCore || loadingMonth}
-          />
-        )}
+          {!isOperator && effectivePage === 'absen-manual' && (
+            <AbsenManualPage
+              settings={settings}
+              students={students}
+              todayDateWib={todayDateWib}
+              selectedDate={selectedDate}
+              onSelectedDateChange={handleSelectedDateChange}
+              todayAttendance={todayAttendance}
+              monthAttendance={effectiveMonthAttendance}
+              monthOverrides={monthOverrides}
+              holidays={holidays}
+              onOverridesChanged={() => loadMonthData(activeMonthKey)}
+              onNavigate={navigateTo}
+              loading={loadingCore || loadingMonth}
+            />
+          )}
 
-        {activePage === 'rekap-scanner' && (
-          <RekapScannerPage
-            settings={settings}
-            students={students}
-            monthAttendance={effectiveMonthAttendance}
-            holidays={holidays}
-            todayDateWib={todayDateWib}
-            selectedYear={selectedYear}
-            selectedMonth={selectedMonth}
-            onMonthChange={handleMonthChange}
-            loading={loadingCore || loadingMonth}
-          />
-        )}
+          {!isOperator && effectivePage === 'rekap-scanner' && (
+            <RekapScannerPage
+              settings={settings}
+              students={students}
+              monthAttendance={effectiveMonthAttendance}
+              holidays={holidays}
+              todayDateWib={todayDateWib}
+              selectedYear={selectedYear}
+              selectedMonth={selectedMonth}
+              onMonthChange={handleMonthChange}
+              loading={loadingCore || loadingMonth}
+            />
+          )}
 
-        {activePage === 'rekap-walikelas' && (
-          <RekapWaliKelasPage
-            settings={settings}
-            students={students}
-            monthAttendance={effectiveMonthAttendance}
-            monthOverrides={monthOverrides}
-            holidays={holidays}
-            todayDateWib={todayDateWib}
-            selectedYear={selectedYear}
-            selectedMonth={selectedMonth}
-            onMonthChange={handleMonthChange}
-            onOverridesChanged={() => loadMonthData(activeMonthKey)}
-            loading={loadingCore || loadingMonth}
-          />
-        )}
+          {!isOperator && effectivePage === 'rekap-walikelas' && (
+            <RekapWaliKelasPage
+              settings={settings}
+              students={students}
+              monthAttendance={effectiveMonthAttendance}
+              monthOverrides={monthOverrides}
+              holidays={holidays}
+              todayDateWib={todayDateWib}
+              selectedYear={selectedYear}
+              selectedMonth={selectedMonth}
+              onMonthChange={handleMonthChange}
+              onOverridesChanged={() => loadMonthData(activeMonthKey)}
+              loading={loadingCore || loadingMonth}
+            />
+          )}
 
-        {activePage === 'kedisiplinan' && (
-          <KedisiplinanPage
-            settings={settings}
-            students={students}
-            monthAttendance={effectiveMonthAttendance}
-            todayDateWib={todayDateWib}
-            selectedYear={selectedYear}
-            selectedMonth={selectedMonth}
-            onMonthChange={handleMonthChange}
-            loading={loadingCore || loadingMonth}
-          />
-        )}
+          {!isOperator && effectivePage === 'kedisiplinan' && (
+            <KedisiplinanPage
+              settings={settings}
+              students={students}
+              monthAttendance={effectiveMonthAttendance}
+              todayDateWib={todayDateWib}
+              selectedYear={selectedYear}
+              selectedMonth={selectedMonth}
+              onMonthChange={handleMonthChange}
+              loading={loadingCore || loadingMonth}
+            />
+          )}
 
-        {activePage === 'scanner' && (
-          <ScannerPage
-            settings={settings}
-            students={students}
-            todayAttendance={todayAttendance}
-            lastFeedback={scanFeedback}
-            holidayLock={todayHolidayLock}
-            onProcessScan={handleProcessScan}
-          />
-        )}
+          {effectivePage === 'scanner' && (
+            <ScannerPage
+              settings={settings}
+              students={students}
+              todayAttendance={todayAttendance}
+              lastFeedback={scanFeedback}
+              holidayLock={todayHolidayLock}
+              onProcessScan={handleProcessScan}
+            />
+          )}
 
-        {activePage === 'pengaturan' && (
-          <PengaturanPage
-            settings={settings}
-            holidays={holidays}
-            media={media}
-            openingEnabled={openingEnabled}
-            soundSettings={soundSettings}
-            alarmSchedule={{ warningTime, deadlineTime }}
-            isBootstrappedAdmin={isBootstrappedAdmin}
-            onUpdateSettings={handleUpdateSettings}
-            onMediaChange={setMedia}
-            onToggleOpeningEnabled={(enabled) =>
-              setOpeningEnabled(saveOpeningEnabled(enabled))
-            }
-            onReplayOpening={() => setShowOpening(true)}
-            onSoundSettingsChange={handleSoundSettingsChange}
-            onPreviewAlarm={triggerPreviewAlarm}
-          />
-        )}
+          {!isOperator && effectivePage === 'pengaturan' && (
+            <PengaturanPage
+              settings={settings}
+              holidays={holidays}
+              media={media}
+              openingEnabled={openingEnabled}
+              soundSettings={soundSettings}
+              alarmSchedule={{ warningTime, deadlineTime }}
+              isBootstrappedAdmin={isBootstrappedAdmin}
+              onUpdateSettings={handleUpdateSettings}
+              onMediaChange={setMedia}
+              onToggleOpeningEnabled={(enabled) =>
+                setOpeningEnabled(saveOpeningEnabled(enabled))
+              }
+              onReplayOpening={() => setShowOpening(true)}
+              onSoundSettingsChange={handleSoundSettingsChange}
+              onPreviewAlarm={triggerPreviewAlarm}
+            />
+          )}
         </main>
       </div>
     </div>

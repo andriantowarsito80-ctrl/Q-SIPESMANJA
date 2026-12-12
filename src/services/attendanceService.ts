@@ -472,6 +472,17 @@ export async function addAdminUser(input: {
   }
 }
 
+export async function updateAdminUserRole(
+  uid: string,
+  role: 'admin' | 'operator'
+): Promise<void> {
+  try {
+    await updateDoc(doc(db, 'admins', uid), { role });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.UPDATE, `admins/${uid}`);
+  }
+}
+
 export async function removeAdminUser(uid: string): Promise<void> {
   try {
     await deleteDoc(doc(db, 'admins', uid));

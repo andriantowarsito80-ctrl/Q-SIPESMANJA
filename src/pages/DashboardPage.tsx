@@ -67,6 +67,7 @@ interface DashboardPageProps {
   onNavigate: (page: NavPage) => void;
   onSeedSampleStudents: () => Promise<void>;
   loading: boolean;
+  isOperator?: boolean;
 }
 
 function shiftDateStr(dateStr: string, offsetDays: number): string {
@@ -112,6 +113,7 @@ export function DashboardPage({
   onNavigate,
   onSeedSampleStudents,
   loading,
+  isOperator = false,
 }: DashboardPageProps) {
   const [now, setNow] = useState(() => new Date());
   const [entryTimeDraft, setEntryTimeDraft] = useState(settings.entryTime);
@@ -311,13 +313,15 @@ export function DashboardPage({
               siswa hari ini. Scanner kamera &amp; USB dikunci otomatis.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate('pengaturan')}
-            className="text-xs font-bold text-[#9d3c27] hover:underline whitespace-nowrap shrink-0 text-left sm:text-right cursor-pointer"
-          >
-            Atur Jadwal Libur
-          </button>
+          {!isOperator && (
+            <button
+              type="button"
+              onClick={() => onNavigate('pengaturan')}
+              className="text-xs font-bold text-[#9d3c27] hover:underline whitespace-nowrap shrink-0 text-left sm:text-right cursor-pointer"
+            >
+              Atur Jadwal Libur
+            </button>
+          )}
         </div>
       )}
 
@@ -366,23 +370,36 @@ export function DashboardPage({
                 )}
               </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('absen-manual')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#fffdf8]/90 hover:bg-[#fffdf8] text-[#2b211b] text-xs font-bold shadow-xs border border-white/80 transition-colors cursor-pointer"
-              >
-                <UserCheck className="w-3.5 h-3.5 text-[#c87d20]" />
-                Absen Manual
-              </button>
+              {isOperator ? (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('live-report')}
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#fffdf8]/90 hover:bg-[#fffdf8] text-[#2b211b] text-xs font-bold shadow-xs border border-white/80 transition-colors cursor-pointer"
+                >
+                  <Radio className="w-3.5 h-3.5 text-[#5b8e7d]" />
+                  Live Report
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('absen-manual')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#fffdf8]/90 hover:bg-[#fffdf8] text-[#2b211b] text-xs font-bold shadow-xs border border-white/80 transition-colors cursor-pointer"
+                  >
+                    <UserCheck className="w-3.5 h-3.5 text-[#c87d20]" />
+                    Absen Manual
+                  </button>
 
-              <button
-                type="button"
-                onClick={() => onNavigate('kartu-qr')}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#fffdf8]/75 hover:bg-[#fffdf8] text-[#5c483c] text-xs font-semibold border border-white/70 transition-colors cursor-pointer"
-              >
-                <IdCard className="w-3.5 h-3.5 text-[#5b8e7d]" />
-                Kartu QR
-              </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('kartu-qr')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#fffdf8]/75 hover:bg-[#fffdf8] text-[#5c483c] text-xs font-semibold border border-white/70 transition-colors cursor-pointer"
+                  >
+                    <IdCard className="w-3.5 h-3.5 text-[#5b8e7d]" />
+                    Kartu QR
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -404,35 +421,44 @@ export function DashboardPage({
             </span>
           </div>
 
-          <form
-            onSubmit={handleSaveEntryTime}
-            className="pt-2.5 border-t border-[#efe2d3] flex items-end gap-2"
-          >
-            <div className="flex-1 min-w-0">
-              <label
-                htmlFor="clay-entry-time"
-                className="block text-[11px] font-semibold text-[#6e5c4c]"
-              >
-                Jam Masuk (WIB)
-              </label>
-              <input
-                id="clay-entry-time"
-                type="time"
-                value={entryTimeDraft}
-                onChange={(e) => setEntryTimeDraft(e.target.value)}
-                required
-                className="mt-1 w-full rounded-xl border border-[#e3d4c2] bg-[#faf5eb] px-2.5 py-1.5 text-xs font-mono font-bold tabular-nums text-[#2b211b] focus:border-[#64A69E] focus:bg-white focus:outline-none"
-              />
+          {isOperator ? (
+            <div className="pt-2.5 border-t border-[#efe2d3] flex items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-[#6e5c4c]">Jam Masuk Acuan</span>
+              <span className="font-mono font-bold tabular-nums px-2.5 py-1 rounded-xl bg-[#faf5eb] border border-[#e3d4c2] text-[#2b211b]">
+                {settings.entryTime} WIB
+              </span>
             </div>
-            <button
-              type="submit"
-              disabled={savingEntry || entryTimeDraft === settings.entryTime}
-              className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold rounded-full clay-btn-teal disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap cursor-pointer"
+          ) : (
+            <form
+              onSubmit={handleSaveEntryTime}
+              className="pt-2.5 border-t border-[#efe2d3] flex items-end gap-2"
             >
-              <Check className="w-3.5 h-3.5" />
-              {savingEntry ? 'Menyimpan…' : 'Terapkan'}
-            </button>
-          </form>
+              <div className="flex-1 min-w-0">
+                <label
+                  htmlFor="clay-entry-time"
+                  className="block text-[11px] font-semibold text-[#6e5c4c]"
+                >
+                  Jam Masuk (WIB)
+                </label>
+                <input
+                  id="clay-entry-time"
+                  type="time"
+                  value={entryTimeDraft}
+                  onChange={(e) => setEntryTimeDraft(e.target.value)}
+                  required
+                  className="mt-1 w-full rounded-xl border border-[#e3d4c2] bg-[#faf5eb] px-2.5 py-1.5 text-xs font-mono font-bold tabular-nums text-[#2b211b] focus:border-[#64A69E] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={savingEntry || entryTimeDraft === settings.entryTime}
+                className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-bold rounded-full clay-btn-teal disabled:opacity-40 disabled:cursor-not-allowed transition-all whitespace-nowrap cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" />
+                {savingEntry ? 'Menyimpan…' : 'Terapkan'}
+              </button>
+            </form>
+          )}
 
           {savedNotice && (
             <p className="text-[11px] font-semibold text-[#3f7a68]">{savedNotice}</p>
@@ -474,10 +500,10 @@ export function DashboardPage({
           </div>
         </div>
 
-        {/* Tile 3: Butter — Belum Scan (TA) clickable to Absen Manual */}
+        {/* Tile 3: Butter — Belum Scan (TA) */}
         <button
           type="button"
-          onClick={() => onNavigate('absen-manual')}
+          onClick={() => onNavigate(isOperator ? 'live-report' : 'absen-manual')}
           className="clay-surface-butter rounded-[22px] p-4 sm:p-5 flex flex-col justify-between gap-3 text-left transition-transform hover:-translate-y-0.5 cursor-pointer"
         >
           <div className="w-10 h-10 rounded-2xl bg-[#EBB352] text-white clay-icon-badge flex items-center justify-center">
@@ -489,7 +515,7 @@ export function DashboardPage({
               {loading ? '—' : absentCount}
             </p>
             <p className="text-[11px] font-semibold text-[#9a6914] tabular-nums mt-1">
-              {absentPct}% · Buka Absen Manual →
+              {absentPct}% · {isOperator ? 'Lihat Live Report →' : 'Buka Absen Manual →'}
             </p>
           </div>
         </button>
@@ -552,27 +578,30 @@ export function DashboardPage({
                   Belum ada data siswa terdaftar
                 </p>
                 <p className="text-xs text-[#7a6b5d] max-w-md mx-auto">
-                  Tambahkan siswa secara manual, impor Excel di menu Data Siswa, atau
-                  muat 8 data siswa contoh untuk langsung menguji pemindaian QR Code.
+                  {isOperator
+                    ? 'Hubungi admin sekolah untuk mengunggah atau menambahkan daftar siswa.'
+                    : 'Tambahkan siswa secara manual, impor Excel di menu Data Siswa, atau muat 8 data siswa contoh untuk langsung menguji pemindaian QR Code.'}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('students')}
-                  className="px-4 py-2 text-xs font-bold rounded-full clay-btn-teal cursor-pointer"
-                >
-                  Buka Data Siswa
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSeed}
-                  disabled={seeding}
-                  className="px-4 py-2 text-xs font-bold rounded-full clay-btn-coral cursor-pointer"
-                >
-                  {seeding ? 'Memuat data…' : 'Muat 8 Siswa Contoh'}
-                </button>
-              </div>
+              {!isOperator && (
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('students')}
+                    className="px-4 py-2 text-xs font-bold rounded-full clay-btn-teal cursor-pointer"
+                  >
+                    Buka Data Siswa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleSeed}
+                    disabled={seeding}
+                    className="px-4 py-2 text-xs font-bold rounded-full clay-btn-coral cursor-pointer"
+                  >
+                    {seeding ? 'Memuat data…' : 'Muat 8 Siswa Contoh'}
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <div className="h-68 w-full pt-1">
@@ -645,8 +674,8 @@ export function DashboardPage({
             </div>
             <button
               type="button"
-              onClick={() => onNavigate('rekap-scanner')}
-              title="Buka Rekap QR"
+              onClick={() => onNavigate(isOperator ? 'live-report' : 'rekap-scanner')}
+              title={isOperator ? 'Buka Live Report' : 'Buka Rekap QR'}
               className="w-8 h-8 rounded-full bg-[#faf3e6] hover:bg-[#efe3cf] text-[#594b3e] flex items-center justify-center transition-colors cursor-pointer"
             >
               <ArrowUpRight className="w-4 h-4" />
@@ -863,13 +892,15 @@ export function DashboardPage({
                   Hari Ini
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => onNavigate('pengaturan')}
-                className="px-3.5 py-1.5 rounded-full bg-[#faf3e6] hover:bg-[#efe3cf] text-[#594b3e] text-[11px] font-bold transition-colors cursor-pointer"
-              >
-                Edit Profil
-              </button>
+              {!isOperator && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('pengaturan')}
+                  className="px-3.5 py-1.5 rounded-full bg-[#faf3e6] hover:bg-[#efe3cf] text-[#594b3e] text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  Edit Profil
+                </button>
+              )}
             </div>
           </div>
 
@@ -962,9 +993,9 @@ export function DashboardPage({
                   <select
                     aria-label="Semester berjalan"
                     value={settings.semester}
-                    disabled={savingSemester}
+                    disabled={savingSemester || isOperator}
                     onChange={(e) => handleSemesterChange(e.target.value as SemesterType)}
-                    className="mt-1 w-full rounded-xl border border-[#e3d5c3] bg-white px-2 py-1 text-xs font-bold text-[#2b211b] focus:border-[#64A69E] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#e3d5c3] bg-white px-2 py-1 text-xs font-bold text-[#2b211b] disabled:opacity-75 disabled:cursor-not-allowed focus:border-[#64A69E] focus:outline-none"
                   >
                     <option value="Ganjil">Ganjil</option>
                     <option value="Genap">Genap</option>
@@ -981,20 +1012,41 @@ export function DashboardPage({
           </div>
 
           <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onNavigate('students')}
-              className="flex-1 py-2.5 px-4 rounded-full clay-btn-teal text-xs font-bold transition-transform active:scale-[0.99] cursor-pointer"
-            >
-              Kelola Data Siswa
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('rekap-walikelas')}
-              className="flex-1 py-2.5 px-4 rounded-full bg-[#faf3e6] hover:bg-[#efe3cf] text-[#2b211b] border border-[#e8dbc8] text-xs font-bold transition-colors cursor-pointer"
-            >
-              Rekap Wali Kelas
-            </button>
+            {isOperator ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('scanner')}
+                  className="flex-1 py-2.5 px-4 rounded-full clay-btn-teal text-xs font-bold transition-transform active:scale-[0.99] cursor-pointer"
+                >
+                  Buka Scanner QR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('live-report')}
+                  className="flex-1 py-2.5 px-4 rounded-full bg-[#faf3e6] hover:bg-[#efe3cf] text-[#2b211b] border border-[#e8dbc8] text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Lihat Live Report
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('students')}
+                  className="flex-1 py-2.5 px-4 rounded-full clay-btn-teal text-xs font-bold transition-transform active:scale-[0.99] cursor-pointer"
+                >
+                  Kelola Data Siswa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('rekap-walikelas')}
+                  className="flex-1 py-2.5 px-4 rounded-full bg-[#faf3e6] hover:bg-[#efe3cf] text-[#2b211b] border border-[#e8dbc8] text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Rekap Wali Kelas
+                </button>
+              </>
+            )}
           </div>
         </section>
       </div>
@@ -1023,15 +1075,17 @@ export function DashboardPage({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => onNavigate('pengaturan')}
-            className="px-5 py-2.5 rounded-full clay-btn-teal text-xs font-bold whitespace-nowrap cursor-pointer"
-          >
-            Kelola Pengaturan
-          </button>
-        </div>
+        {!isOperator && (
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('pengaturan')}
+              className="px-5 py-2.5 rounded-full clay-btn-teal text-xs font-bold whitespace-nowrap cursor-pointer"
+            >
+              Kelola Pengaturan
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

@@ -15,6 +15,7 @@ interface LiveReportPageProps {
   todayAttendance: AttendanceRecord[];
   monthAttendance: AttendanceRecord[];
   loading: boolean;
+  isOperator?: boolean;
 }
 
 export function LiveReportPage({
@@ -26,6 +27,7 @@ export function LiveReportPage({
   todayAttendance,
   monthAttendance,
   loading,
+  isOperator = false,
 }: LiveReportPageProps) {
   const [search, setSearch] = useState('');
   const [classFilter, setClassFilter] = useState('ALL');
@@ -212,21 +214,23 @@ export function LiveReportPage({
                 <th className="py-3 px-3">Waktu Absensi (WIB)</th>
                 <th className="py-3 px-3">Status</th>
                 <th className="py-3 px-3">Sumber</th>
-                <th className="py-3 pl-3 pr-4 text-right">Hapus</th>
+                {!isOperator && (
+                  <th className="py-3 pl-3 pr-4 text-right">Hapus</th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
                   <tr key={i}>
-                    <td colSpan={8} className="px-4 py-3">
+                    <td colSpan={isOperator ? 7 : 8} className="px-4 py-3">
                       <div className="h-4 bg-slate-100 rounded w-full animate-pulse" />
                     </td>
                   </tr>
                 ))
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-16 px-6 text-center">
+                  <td colSpan={isOperator ? 7 : 8} className="py-16 px-6 text-center">
                     <Radio className="w-9 h-9 text-slate-300 mx-auto mb-2" />
                     <p className="text-sm font-semibold text-slate-900">
                       Belum ada data pemindaian
@@ -280,37 +284,39 @@ export function LiveReportPage({
                       <td className="py-2.5 px-3 text-xs text-slate-500 whitespace-nowrap">
                         {sourceLabel}
                       </td>
-                      <td className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">
-                        {confirmDeleteId === rec.id ? (
-                          <span className="inline-flex items-center gap-1.5 text-xs">
+                      {!isOperator && (
+                        <td className="py-2.5 pl-3 pr-4 text-right whitespace-nowrap">
+                          {confirmDeleteId === rec.id ? (
+                            <span className="inline-flex items-center gap-1.5 text-xs">
+                              <button
+                                type="button"
+                                onClick={() => handleDelete(rec.id)}
+                                disabled={deleting}
+                                className="font-semibold text-red-700 hover:underline cursor-pointer"
+                              >
+                                Ya
+                              </button>
+                              <span className="text-slate-300">/</span>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="text-slate-600 hover:underline cursor-pointer"
+                              >
+                                Batal
+                              </button>
+                            </span>
+                          ) : (
                             <button
                               type="button"
-                              onClick={() => handleDelete(rec.id)}
-                              disabled={deleting}
-                              className="font-semibold text-red-700 hover:underline cursor-pointer"
+                              onClick={() => setConfirmDeleteId(rec.id)}
+                              title="Hapus log scan"
+                              className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded cursor-pointer"
                             >
-                              Ya
+                              <Trash2 className="w-3.5 h-3.5" />
                             </button>
-                            <span className="text-slate-300">/</span>
-                            <button
-                              type="button"
-                              onClick={() => setConfirmDeleteId(null)}
-                              className="text-slate-600 hover:underline cursor-pointer"
-                            >
-                              Batal
-                            </button>
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(rec.id)}
-                            title="Hapus log scan"
-                            className="p-1.5 text-slate-400 hover:text-red-700 hover:bg-red-50 rounded cursor-pointer"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        )}
-                      </td>
+                          )}
+                        </td>
+                      )}
                     </tr>
                   );
                 })

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { signInWithPopup, signOut, type User } from 'firebase/auth';
-import { Copy, Check, LogOut, ShieldAlert, ArrowRight } from 'lucide-react';
+import { Copy, Check, LogOut, ShieldAlert, ArrowRight, ExternalLink } from 'lucide-react';
 import { auth, googleProvider } from '../firebase';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { DEFAULT_LOGIN_IMG_URL, DEFAULT_LOGO_URL } from '../utils/mediaStorage';
 
 const PUBLIC_PROFILE_STORAGE_KEY = 'qsipesmanja_public_profile';
@@ -44,6 +45,8 @@ export function LoginScreen({
 }: LoginScreenProps) {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [unauthorizedHost, setUnauthorizedHost] = useState<string | null>(null);
+  const [copiedHost, setCopiedHost] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const cached = useMemo(() => readCachedPublicProfile(), []);
@@ -55,11 +58,18 @@ export function LoginScreen({
   const handleGoogleSignIn = async () => {
     setLoading(true);
     setErrorMsg(null);
+    setUnauthorizedHost(null);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal masuk dengan Google.';
-      if (msg.includes('popup-closed-by-user')) {
+      if (msg.includes('unauthorized-domain')) {
+        const host = window.location.hostname;
+        setUnauthorizedHost(host);
+        setErrorMsg(
+          `Domain "${host}" belum didaftarkan di Authorized Domains Firebase Authentication.`
+        );
+      } else if (msg.includes('popup-closed-by-user')) {
         setErrorMsg('Jendela login ditutup sebelum selesai. Silakan coba lagi.');
       } else {
         setErrorMsg(msg);
@@ -67,6 +77,13 @@ export function LoginScreen({
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCopyHost = async () => {
+    if (!unauthorizedHost) return;
+    await navigator.clipboard.writeText(unauthorizedHost);
+    setCopiedHost(true);
+    window.setTimeout(() => setCopiedHost(false), 2000);
   };
 
   const handleCopyUid = async () => {
@@ -193,8 +210,42 @@ export function LoginScreen({
           ) : (
             <div className="space-y-4">
               {errorMsg && (
-                <div className="border border-red-200 bg-red-50 text-red-800 text-xs rounded-md p-3 leading-relaxed">
-                  {errorMsg}
+                <div className="border border-red-200 bg-red-50 text-red-800 text-xs rounded-lg p-3.5 leading-relaxed space-y-2.5">
+                  <p className="font-semibold">{errorMsg}</p>
+                  {unauthorizedHost && (
+                    <div className="space-y-2 pt-1 border-t border-red-200/80">
+                      <p className="text-[11px] text-red-700">
+                        Untuk mengizinkan login di Vercel / domain ini, tambahkan domain berikut pada{' '}
+                        <strong>Firebase Console &rarr; Authentication &rarr; Settings &rarr; Authorized domains</strong>:
+                      </p>
+                      <div className="flex items-center justify-between gap-2 bg-white border border-red-200 rounded px-2.5 py-1.5">
+                        <code className="text-[11px] font-mono text-slate-900 truncate">
+                          {unauthorizedHost}
+                        </code>
+                        <button
+                          type="button"
+                          onClick={handleCopyHost}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-navy-900 hover:text-navy-700 shrink-0 cursor-pointer"
+                        >
+                          {copiedHost ? (
+                            <Check className="w-3.5 h-3.5 text-emerald-700" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                          {copiedHost ? 'Disalin' : 'Salin Domain'}
+                        </button>
+                      </div>
+                      <a
+                        href={`https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-900 underline hover:text-red-700"
+                      >
+                        Buka Firebase Authorized Domains ({firebaseConfig.projectId})
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
 
