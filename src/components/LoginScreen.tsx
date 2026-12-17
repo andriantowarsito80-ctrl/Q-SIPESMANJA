@@ -166,15 +166,15 @@ export function LoginScreen({
         <div className="relative z-10 w-full max-w-sm space-y-8">
           <div className="space-y-2">
             <p className="text-xs font-semibold text-navy-800 tracking-wide">
-              Q-SIPESMANJA · Akses Administrator
+              Q-SIPESMANJA · Akses Admin &amp; Operator
             </p>
             <h2 className="text-2xl font-bold text-slate-900 tracking-tight">
-              {unauthorizedUser ? 'Akses Belum Diotorisasi' : 'Masuk ke Portal Admin'}
+              {unauthorizedUser ? 'Akses Belum Diotorisasi' : 'Masuk ke Portal Presensi'}
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
               {unauthorizedUser
-                ? 'Akun Google Anda berhasil diautentikasi, tetapi belum terdaftar sebagai administrator SMA Negeri 1 Majalaya.'
-                : 'Gunakan akun Google administrator sekolah yang terverifikasi untuk mengelola data siswa dan laporan kehadiran.'}
+                ? 'Akun Google Anda berhasil diautentikasi, tetapi belum terdaftar sebagai Admin atau Operator SMA Negeri 1 Majalaya.'
+                : 'Gunakan akun Google sekolah yang terdaftar sebagai Admin atau Operator untuk mengakses portal presensi.'}
             </p>
           </div>
 

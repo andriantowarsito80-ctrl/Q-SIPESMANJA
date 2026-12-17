@@ -3,7 +3,6 @@ import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import {
   collection,
   doc,
-  getDoc,
   limit,
   onSnapshot,
   query,
@@ -235,9 +234,16 @@ export default function App() {
     return () => window.clearInterval(id);
   }, []);
 
-  // Firebase auth observer & admin authorization verification
+  // Firebase auth observer & real-time role authorization verification
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+    let unsubRole: (() => void) | null = null;
+
+    const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
+      if (unsubRole) {
+        unsubRole();
+        unsubRole = null;
+      }
+
       setUser(nextUser);
       if (!nextUser || !nextUser.emailVerified) {
         setUserRole(null);
@@ -266,32 +272,46 @@ export default function App() {
       }
 
       setCheckingRole(true);
-      try {
-        const adminDoc = await getDoc(doc(db, 'admins', nextUser.uid));
-        if (adminDoc.exists()) {
-          const data = adminDoc.data() as { role?: string } | undefined;
-          const resolvedRole: 'admin' | 'operator' =
-            data?.role === 'admin' ? 'admin' : 'operator';
-          setUserRole(resolvedRole);
-          if (announcedLoginUidRef.current !== nextUser.uid) {
-            announcedLoginUidRef.current = nextUser.uid;
-            setActivePage('dashboard');
-            announceLoginSuccess(
-              nextUser.displayName || (resolvedRole === 'operator' ? 'Operator' : 'Admin'),
-              soundSettingsRef.current
-            );
+      unsubRole = onSnapshot(
+        doc(db, 'admins', nextUser.uid),
+        (adminDoc) => {
+          if (adminDoc.exists()) {
+            const data = adminDoc.data() as { role?: string } | undefined;
+            const resolvedRole: 'admin' | 'operator' =
+              data?.role === 'admin' ? 'admin' : 'operator';
+            setUserRole(resolvedRole);
+            if (resolvedRole === 'operator') {
+              setActivePage((prev) =>
+                OPERATOR_ALLOWED_PAGES.includes(prev) ? prev : 'dashboard'
+              );
+            }
+            if (announcedLoginUidRef.current !== nextUser.uid) {
+              announcedLoginUidRef.current = nextUser.uid;
+              setActivePage('dashboard');
+              announceLoginSuccess(
+                nextUser.displayName ||
+                  (resolvedRole === 'operator' ? 'Operator' : 'Admin'),
+                soundSettingsRef.current
+              );
+            }
+          } else {
+            setUserRole(null);
           }
-        } else {
+          setCheckingRole(false);
+          setAuthReady(true);
+        },
+        () => {
           setUserRole(null);
+          setCheckingRole(false);
+          setAuthReady(true);
         }
-      } catch {
-        setUserRole(null);
-      } finally {
-        setCheckingRole(false);
-        setAuthReady(true);
-      }
+      );
     });
-    return unsub;
+
+    return () => {
+      if (unsubRole) unsubRole();
+      unsubAuth();
+    };
   }, []);
 
   // Keep operator strictly on allowed views
@@ -861,6 +881,10 @@ export default function App() {
                                 {alreadyScanned ? (
                                   <span className="text-[#4a8378] font-semibold text-[11px]">
                                     Sudah Scan
+                                  </span>
+                                ) : isOperator ? (
+                                  <span className="text-[#b56727] font-semibold text-[11px]">
+                                    Belum Scan
                                   </span>
                                 ) : (
                                   <button
