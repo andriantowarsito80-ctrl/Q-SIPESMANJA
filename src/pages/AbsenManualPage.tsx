@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   Download,
   FileText,
+  MessageCircle,
   RotateCcw,
   Search,
   UserCheck,
@@ -33,6 +34,7 @@ import {
   type ManualAttendanceExportRow,
 } from '../utils/qrAndExcel';
 import { exportManualAttendanceWord } from '../utils/wordExport';
+import { WaRecapModal } from '../components/WaRecapModal';
 import { formatIndonesianDate, getHolidayLockStatus } from '../utils/timeWib';
 
 interface AbsenManualPageProps {
@@ -134,6 +136,7 @@ export function AbsenManualPage({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [exportingWord, setExportingWord] = useState(false);
+  const [waModalOpen, setWaModalOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
   // Per-student note modal
@@ -439,6 +442,16 @@ export function AbsenManualPage({
           >
             Buka Wali Kelas
             <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+
+          <button
+            type="button"
+            disabled={unscannedStudents.length === 0}
+            onClick={() => setWaModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 rounded-md whitespace-nowrap cursor-pointer"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            Rekap WA
           </button>
 
           <button
@@ -888,6 +901,17 @@ export function AbsenManualPage({
           </div>
         </div>
       )}
+
+      {/* WhatsApp Announcement Recap Modal */}
+      <WaRecapModal
+        isOpen={waModalOpen}
+        onClose={() => setWaModalOpen(false)}
+        settings={settings}
+        selectedDate={selectedDate}
+        initialClassFilter={classFilter}
+        unscannedStudents={unscannedStudents}
+        dateOverrideMap={dateOverrideMap}
+      />
     </div>
   );
 }
