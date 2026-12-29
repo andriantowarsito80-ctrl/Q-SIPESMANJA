@@ -190,7 +190,8 @@ export function RekapWaliKelasPage({
             Rekap Kehadiran Wali Kelas
           </h1>
           <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
-            Rekap administrasi terpisah dari scanner · Klik sel{' '}
+            Rekap administrasi terpisah dari scanner · Siswa datang terlambat dihitung{' '}
+            <strong className="font-mono text-emerald-700">H</strong> (Hadir) · Klik sel{' '}
             <strong className="font-mono text-slate-700">TA</strong> untuk mengubah ke S, I, A,
             atau H (hadir tanpa scan)
           </p>
@@ -314,10 +315,7 @@ export function RekapWaliKelasPage({
 
           <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-slate-600">
             <span>
-              <strong className="text-emerald-700 font-mono">H</strong> Hadir
-            </span>
-            <span>
-              <strong className="text-amber-700 font-mono">DT</strong> Terlambat
+              <strong className="text-emerald-700 font-mono">H</strong> Hadir (termasuk terlambat)
             </span>
             <span>
               <strong className="text-violet-700 font-mono">S</strong> Sakit
@@ -399,9 +397,6 @@ export function RekapWaliKelasPage({
                   <th rowSpan={2} className="border-l-2 border-slate-300 border-r border-slate-200 px-2 py-2 text-center font-bold text-emerald-800 bg-emerald-50/70 w-10">
                     H
                   </th>
-                  <th rowSpan={2} className="border-r border-slate-200 px-2 py-2 text-center font-bold text-amber-800 bg-amber-50/70 w-10">
-                    DT
-                  </th>
                   <th rowSpan={2} className="border-r border-slate-200 px-2 py-2 text-center font-bold text-violet-800 bg-violet-50/70 w-10">
                     S
                   </th>
@@ -436,7 +431,6 @@ export function RekapWaliKelasPage({
               <tbody className="divide-y divide-slate-200">
                 {filteredStudents.map((student, idx) => {
                   let totalH = 0;
-                  let totalDT = 0;
                   let totalS = 0;
                   let totalI = 0;
                   let totalA = 0;
@@ -474,26 +468,18 @@ export function RekapWaliKelasPage({
                         const rec = attendanceMap.get(key);
                         if (rec) {
                           const calc = computeScanStatus(rec.timeWib, settings.entryTime);
-                          if (calc.code === 'H') {
-                            totalH++;
-                            return (
-                              <td
-                                key={d.dateStr}
-                                title={`Scan QR ${rec.timeWib} WIB (Tepat Waktu)`}
-                                className="border-r border-slate-200 bg-emerald-50 text-emerald-800 text-center font-mono font-bold"
-                              >
-                                H
-                              </td>
-                            );
-                          }
-                          totalDT++;
+                          totalH++;
                           return (
                             <td
                               key={d.dateStr}
-                              title={`Scan QR ${rec.timeWib} WIB (Terlambat +${calc.lateMinutes} mnt)`}
-                              className="border-r border-slate-200 bg-amber-50 text-amber-800 text-center font-mono font-bold"
+                              title={
+                                calc.isLate
+                                  ? `Scan QR ${rec.timeWib} WIB (Hadir · Terlambat +${calc.lateMinutes} mnt)`
+                                  : `Scan QR ${rec.timeWib} WIB (Tepat Waktu)`
+                              }
+                              className="border-r border-slate-200 bg-emerald-50 text-emerald-800 text-center font-mono font-bold"
                             >
-                              DT
+                              H
                             </td>
                           );
                         }
@@ -562,9 +548,6 @@ export function RekapWaliKelasPage({
 
                       <td className="border-l-2 border-slate-300 border-r border-slate-200 px-1.5 py-2 text-center font-mono font-bold text-emerald-800 bg-emerald-50/30">
                         {totalH}
-                      </td>
-                      <td className="border-r border-slate-200 px-1.5 py-2 text-center font-mono font-bold text-amber-800 bg-amber-50/30">
-                        {totalDT}
                       </td>
                       <td className="border-r border-slate-200 px-1.5 py-2 text-center font-mono font-bold text-violet-800 bg-violet-50/30">
                         {totalS}

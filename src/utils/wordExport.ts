@@ -594,12 +594,11 @@ export async function exportHomeroomRecapWord(
           widthDxa: 270,
         })
       ),
-      makeHeaderCell('H', { rowSpan: 2, fontSizeHalfPt: 12, fill: '065F46', widthDxa: 320 }),
-      makeHeaderCell('DT', { rowSpan: 2, fontSizeHalfPt: 12, fill: '92400E', widthDxa: 340 }),
-      makeHeaderCell('S', { rowSpan: 2, fontSizeHalfPt: 12, fill: '5B21B6', widthDxa: 320 }),
-      makeHeaderCell('I', { rowSpan: 2, fontSizeHalfPt: 12, fill: '1E40AF', widthDxa: 320 }),
-      makeHeaderCell('A', { rowSpan: 2, fontSizeHalfPt: 12, fill: '991B1B', widthDxa: 320 }),
-      makeHeaderCell('TA', { rowSpan: 2, fontSizeHalfPt: 12, fill: '475569', widthDxa: 340 }),
+      makeHeaderCell('H', { rowSpan: 2, fontSizeHalfPt: 12, fill: '065F46', widthDxa: 340 }),
+      makeHeaderCell('S', { rowSpan: 2, fontSizeHalfPt: 12, fill: '5B21B6', widthDxa: 340 }),
+      makeHeaderCell('I', { rowSpan: 2, fontSizeHalfPt: 12, fill: '1E40AF', widthDxa: 340 }),
+      makeHeaderCell('A', { rowSpan: 2, fontSizeHalfPt: 12, fill: '991B1B', widthDxa: 340 }),
+      makeHeaderCell('TA', { rowSpan: 2, fontSizeHalfPt: 12, fill: '475569', widthDxa: 360 }),
     ],
   });
 
@@ -617,7 +616,6 @@ export async function exportHomeroomRecapWord(
 
   const bodyRows = students.map((s, idx) => {
     let totalH = 0;
-    let totalDT = 0;
     let totalS = 0;
     let totalI = 0;
     let totalA = 0;
@@ -632,10 +630,8 @@ export async function exportHomeroomRecapWord(
         const key = `${d.dateStr}__${s.id}`;
         const rec = attendanceMap.get(key);
         if (rec) {
-          const calc = computeScanStatus(rec.timeWib, settings.entryTime);
-          if (calc.code === 'H') totalH++;
-          else totalDT++;
-          code = calc.code;
+          totalH++;
+          code = 'H';
         } else {
           const ov = overrideMap.get(key);
           if (ov) {
@@ -669,7 +665,6 @@ export async function exportHomeroomRecapWord(
         makeBodyCell(s.className, { align: AlignmentType.CENTER, fill: rowFill, fontSizeHalfPt: 12 }),
         ...dayCells,
         makeBodyCell(String(totalH), { align: AlignmentType.CENTER, fill: 'ECFDF5', color: '065F46', bold: true, fontSizeHalfPt: 13 }),
-        makeBodyCell(String(totalDT), { align: AlignmentType.CENTER, fill: 'FEF3C7', color: '92400E', bold: true, fontSizeHalfPt: 13 }),
         makeBodyCell(String(totalS), { align: AlignmentType.CENTER, fill: 'EDE9FE', color: '5B21B6', bold: true, fontSizeHalfPt: 13 }),
         makeBodyCell(String(totalI), { align: AlignmentType.CENTER, fill: 'DBEAFE', color: '1E40AF', bold: true, fontSizeHalfPt: 13 }),
         makeBodyCell(String(totalA), { align: AlignmentType.CENTER, fill: 'FEE2E2', color: '991B1B', bold: true, fontSizeHalfPt: 13 }),
@@ -690,7 +685,7 @@ export async function exportHomeroomRecapWord(
         },
         children: [
           ...buildSchoolHeader(settings, 'Rekap Administrasi Kehadiran Wali Kelas', [
-            `Bulan: ${formatMonthLabel(monthKey)} · Filter: ${filterLabel} · Kode: H = Hadir, DT = Terlambat, S = Sakit, I = Izin, A = Alpa, TA = Belum Diisi, L = Libur`,
+            `Bulan: ${formatMonthLabel(monthKey)} · Filter: ${filterLabel} · Kode: H = Hadir (termasuk terlambat), S = Sakit, I = Izin, A = Alpa, TA = Belum Diisi, L = Libur`,
           ]),
           new Table({
             width: { size: 100, type: WidthType.PERCENTAGE },

@@ -680,7 +680,6 @@ export function exportHomeroomRecapExcel(
     'Kelas',
     ...days.map((d) => `${d.dayShort} ${d.day}`),
     'H',
-    'DT',
     'S',
     'I',
     'A',
@@ -689,7 +688,6 @@ export function exportHomeroomRecapExcel(
 
   const dataRows = students.map((s, idx) => {
     let totalH = 0;
-    let totalDT = 0;
     let totalS = 0;
     let totalI = 0;
     let totalA = 0;
@@ -700,10 +698,8 @@ export function exportHomeroomRecapExcel(
       const key = `${d.dateStr}__${s.id}`;
       const rec = attendanceMap.get(key);
       if (rec) {
-        const calc = computeScanStatus(rec.timeWib, settings.entryTime);
-        if (calc.code === 'H') totalH++;
-        else totalDT++;
-        return calc.code;
+        totalH++;
+        return 'H';
       }
       const ov = overrideMap.get(key);
       if (ov) {
@@ -725,7 +721,6 @@ export function exportHomeroomRecapExcel(
       s.className,
       ...cells,
       totalH,
-      totalDT,
       totalS,
       totalI,
       totalA,
@@ -740,7 +735,6 @@ export function exportHomeroomRecapExcel(
     { wch: 28 },
     { wch: 12 },
     ...days.map(() => ({ wch: 6 })),
-    { wch: 5 },
     { wch: 5 },
     { wch: 5 },
     { wch: 5 },
